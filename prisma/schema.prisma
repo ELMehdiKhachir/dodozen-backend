@@ -30,4 +30,5 @@ model SleepEvent {
   timestamp DateTime
   babyId    Int
   baby      Baby     @relation(fields: [babyId], references: [id])
+  note      String?  @db.VarChar(255) // 👈 NOUVEAU
 }
