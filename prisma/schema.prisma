@@ -1,0 +1,33 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id       Int      @id @default(autoincrement())
+  email    String   @unique
+  password String
+  fullName String?
+  babies   Baby[]
+}
+
+model Baby {
+  id        Int          @id @default(autoincrement())
+  name      String
+  birthDate DateTime
+  userId    Int
+  user      User         @relation(fields: [userId], references: [id])
+  sleepEvents SleepEvent[]
+}
+
+model SleepEvent {
+  id        Int      @id @default(autoincrement())
+  type      String
+  timestamp DateTime
+  babyId    Int
+  baby      Baby     @relation(fields: [babyId], references: [id])
+}
