@@ -1,7 +1,11 @@
-import { IsDateString, IsOptional } from 'class-validator';
+import { IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class UpdateSleepEventDto {
   @IsOptional()
-  @IsDateString()
+  @IsString()
+  @MaxLength(255)
+  note?: string;
+
+  @IsOptional()
   timestamp?: string;
 }

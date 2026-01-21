@@ -1,7 +1,6 @@
-import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateSleepEventDto } from './dto/create-sleep-event.dto';
-import { UpdateSleepEventDto } from './dto/update-sleep-event.dto';
 
 @Injectable()
 export class SleepEventsService {
@@ -48,7 +47,7 @@ export class SleepEventsService {
   async update(
   userId: number,
   eventId: number,
-  dto: { timestamp?: string }
+  dto: { timestamp?: string, note?: string }
 ) {
   const event = await this.prisma.sleepEvent.findUnique({
     where: { id: eventId },
@@ -59,12 +58,16 @@ export class SleepEventsService {
     throw new NotFoundException('SleepEvent not found');
   }
 
+  if (dto.note !== undefined && event.type !== 'END_SLEEP') {
+    throw new BadRequestException(
+      'Note autorisée uniquement sur END_SLEEP'
+    );
+  }
   return this.prisma.sleepEvent.update({
     where: { id: eventId },
     data: {
-      timestamp: dto.timestamp
-        ? new Date(dto.timestamp)
-        : undefined,
+      timestamp: dto.timestamp ? new Date(dto.timestamp) : undefined,
+      note: dto.note,
     },
   });
 }
