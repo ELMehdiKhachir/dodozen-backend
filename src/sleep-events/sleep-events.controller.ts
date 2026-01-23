@@ -12,12 +12,15 @@ import {
 import { SleepEventsService } from './sleep-events.service';
 import { CreateSleepEventDto } from './dto/create-sleep-event.dto';
 import { UpdateSleepEventDto } from './dto/update-sleep-event.dto';
+import { UpdateSessionDto } from './dto/update-session.dto';
 import { JwtAuthGuard } from 'src/auth/jwt-auth.guard';
+import { Query } from '@nestjs/common';
+
 
 @Controller('sleep-events')
 @UseGuards(JwtAuthGuard)
 export class SleepEventsController {
-  constructor(private service: SleepEventsService) {}
+  constructor(private service: SleepEventsService) { }
 
   @Post()
   create(@Request() req, @Body() dto: CreateSleepEventDto) {
@@ -29,13 +32,24 @@ export class SleepEventsController {
     return this.service.findAllByUser(req.user.userId);
   }
 
-  @Patch(':id')
-  update(
+  @Get('stats')
+  getStats(
     @Request() req,
-    @Param('id') id: string,
-    @Body() dto: UpdateSleepEventDto
+    @Query('babyId') babyId: string,
   ) {
-    return this.service.update(req.user.userId, Number(id), dto);
+    return this.service.getStats(
+      req.user.userId,
+      Number(babyId),
+    );
+  }
+
+  // ⚠️ IMPORTANT: 'session' doit être AVANT ':id' sinon NestJS capture 'session' comme id
+  @Patch('session')
+  updateSession(
+    @Request() req,
+    @Body() dto: UpdateSessionDto
+  ) {
+    return this.service.updateSession(req.user.userId, dto);
   }
 
   @Delete('session')
@@ -50,4 +64,15 @@ export class SleepEventsController {
       body.endEventId
     );
   }
+
+  @Patch(':id')
+  update(
+    @Request() req,
+    @Param('id') id: string,
+    @Body() dto: UpdateSleepEventDto
+  ) {
+    return this.service.update(req.user.userId, Number(id), dto);
+  }
+
 }
+
