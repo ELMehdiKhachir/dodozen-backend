@@ -8,13 +8,14 @@ import {
   Patch,
   Param,
   Delete,
+  Query,
 } from '@nestjs/common';
 import { SleepEventsService } from './sleep-events.service';
 import { CreateSleepEventDto } from './dto/create-sleep-event.dto';
 import { UpdateSleepEventDto } from './dto/update-sleep-event.dto';
 import { UpdateSessionDto } from './dto/update-session.dto';
+import { SleepCompareDto } from './dto/sleep-compare.dto';
 import { JwtAuthGuard } from 'src/auth/jwt-auth.guard';
-import { Query } from '@nestjs/common';
 
 
 @Controller('sleep-events')
@@ -43,14 +44,13 @@ export class SleepEventsController {
     );
   }
 
-  // ⚠️ IMPORTANT: 'session' doit être AVANT ':id' sinon NestJS capture 'session' comme id
-  @Patch('session')
-  updateSession(
-    @Request() req,
-    @Body() dto: UpdateSessionDto
-  ) {
-    return this.service.updateSession(req.user.userId, dto);
-  }
+  // @Patch('session')
+  // updateSession(
+  //   @Request() req,
+  //   @Body() dto: UpdateSessionDto
+  // ) {
+  //   return this.service.updateSessionX(req.user.userId, dto);
+  // }
 
   @Delete('session')
   deleteSession(
@@ -72,6 +72,22 @@ export class SleepEventsController {
     @Body() dto: UpdateSleepEventDto
   ) {
     return this.service.update(req.user.userId, Number(id), dto);
+  }
+
+  @Get('stats/compare')
+  getCompareStats(
+    @Request() req,
+    @Query('babyIds') babyIds: string,
+    @Query('from') from?: string,
+    @Query('to') to?: string,
+  ): Promise<SleepCompareDto> {
+    const babyIdsArray = babyIds.split(',').map(id => Number(id.trim()));
+    return this.service.getCompareStats(
+      req.user.userId,
+      babyIdsArray,
+      from ? new Date(from) : undefined,
+      to ? new Date(to) : undefined,
+    );
   }
 
 }
