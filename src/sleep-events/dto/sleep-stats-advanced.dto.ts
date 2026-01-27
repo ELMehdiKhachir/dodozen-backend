@@ -26,6 +26,19 @@ export class SleepStatsPeriodDto {
     sessionsCount: number;
     averageSessionMinutes: number;
   }[];
+
+  @ApiProperty()
+  score: number; // 0-100 based on 14h daily goal
+
+  @ApiProperty()
+  scoreStatus: 'excellent' | 'bon' | 'à_améliorer';
+
+  @ApiProperty()
+  weeklyStats?: {
+    averageHoursPerDay: number;
+    daysAboveTarget: number; // >= 13h
+    totalWeekHours: number;
+  };
 }
 
 export class SleepStatsAdvancedDto {

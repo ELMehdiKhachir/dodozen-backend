@@ -96,6 +96,13 @@ export class SleepStatsService {
         shortestSessionMinutes: 0,
         medianSessionMinutes: 0,
         sleepByDay: [],
+        score: 0,
+        scoreStatus: 'à_améliorer',
+        weeklyStats: {
+          averageHoursPerDay: 0,
+          daysAboveTarget: 0,
+          totalWeekHours: 0,
+        },
       };
     }
 
@@ -134,6 +141,17 @@ export class SleepStatsService {
       averageSessionMinutes: count > 0 ? Math.floor(total / count) : 0,
     })).sort((a, b) => a.date.localeCompare(b.date));
 
+    // Calculate score and status
+    const totalHours = totalMinutes / 60;
+    const DAILY_GOAL_HOURS = 14;
+    const score = Math.min(Math.round((totalHours / DAILY_GOAL_HOURS) * 100), 100);
+    const scoreStatus = score >= 85 ? 'excellent' : score >= 70 ? 'bon' : 'à_améliorer';
+
+    // Weekly stats (for 7-day period)
+    const daysAboveTarget = sleepByDay.filter(d => (d.totalMinutes / 60) >= 13).length;
+    const averageHoursPerDay = sleepByDay.length > 0 ? totalHours / sleepByDay.length : 0;
+    const totalWeekHours = totalHours;
+
     return {
       totalMinutes,
       sessionsCount,
@@ -142,6 +160,13 @@ export class SleepStatsService {
       shortestSessionMinutes,
       medianSessionMinutes,
       sleepByDay,
+      score,
+      scoreStatus,
+      weeklyStats: {
+        averageHoursPerDay: Math.round(averageHoursPerDay * 10) / 10,
+        daysAboveTarget,
+        totalWeekHours: Math.round(totalWeekHours * 10) / 10,
+      },
     };
   }
 }
