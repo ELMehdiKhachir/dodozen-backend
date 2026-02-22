@@ -6,12 +6,12 @@ async function bootstrap() {
   const port = process.env.PORT || 3000;
   
   app.enableCors({
-      origin: 'http://localhost:19006',
-      credentials: true,
-    });
+    origin: true,
+    credentials: true,
+  });
 
-  await app.listen(3000);
+  await app.listen(port, '0.0.0.0');
 
-  console.log(`🚀 Server listening on http://localhost:${port}`);
+  console.log(`🚀 Server listening on http://0.0.0.0:${port}`);
 }
 bootstrap();
